@@ -54,8 +54,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <?php require_once 'includes/header.php'; ?>
 
-<div class="container">
-
     <h2>Tambah Transaksi</h2>
 
     <?php if ($pesan !== ""): ?>
@@ -104,8 +102,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     </form>
 
-</div>
-
 <script>
 const jenis = document.getElementById('jenis');
 const kategori = document.getElementById('kategori_id');
@@ -130,5 +126,7 @@ function filterKategori() {
 jenis.addEventListener('change', filterKategori);
 filterKategori();
 </script>
+
+</main>
 
 <?php require_once 'includes/footer.php'; ?>

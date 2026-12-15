@@ -19,7 +19,6 @@ $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 <?php require_once 'includes/header.php'; ?>
 
-<div class="container">
     <h2>Riwayat Transaksi</h2>
 
     <a href="tambah.php">Tambah Transaksi</a>
@@ -56,6 +55,7 @@ $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </tr>
         <?php endif; ?>
     </table>
-</div>
+
+</main>
 
 <?php require_once 'includes/footer.php'; ?>

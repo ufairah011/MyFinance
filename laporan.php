@@ -25,7 +25,6 @@ $saldo = $pemasukan - $pengeluaran;
 
 <?php require_once 'includes/header.php'; ?>
 
-<div class="container">
     <h2>Laporan Keuangan</h2>
 
     <h3>Total Pemasukan</h3>
@@ -38,6 +37,7 @@ $saldo = $pemasukan - $pengeluaran;
     <p>Rp<?= number_format($saldo, 0, ',', '.') ?></p>
 
     <a href="dashboard.php">Kembali ke Dashboard</a>
-</div>
+
+</main>
 
 <?php require_once 'includes/footer.php'; ?>

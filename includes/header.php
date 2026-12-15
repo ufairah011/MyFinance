@@ -8,9 +8,10 @@
 </head>
 <body>
 
-<header class="header">
+<header class="navbar">
     <div class="container">
         <h2>MyFinance</h2>
+        <p>Aplikasi Pengelolaan Keuangan</p>
     </div>
 </header>
 
