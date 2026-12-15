@@ -59,3 +59,134 @@ body {
     padding: 10px;
     margin-top: 40px;
 }
+
+/* Halaman Anggaran */
+.anggaran-form {
+    max-width: 600px;
+    margin: 25px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    box-sizing: border-box;
+}
+
+.anggaran-form label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.anggaran-form input,
+.anggaran-form select {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 18px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+.anggaran-form button {
+    width: 100%;
+    padding: 12px;
+    background: #166534;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.anggaran-form button:hover {
+    background: #14532d;
+}
+
+.tabel-anggaran {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: white;
+}
+
+.tabel-anggaran th,
+.tabel-anggaran td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+.tabel-anggaran th {
+    background: #166534;
+    color: white;
+}
+
+.anggaran-form {
+    max-width: 600px;
+    margin: 25px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.anggaran-form label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.anggaran-form input,
+.anggaran-form select {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 18px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+.anggaran-form button {
+    width: 100%;
+    padding: 12px;
+    background: #166534;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.tabel-anggaran {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: white;
+}
+
+.tabel-anggaran th,
+.tabel-anggaran td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+.tabel-anggaran th {
+    background: #166534;
+    color: white;
+}
+
+.anggaran-form .form-group {
+    margin-bottom: 20px;
+}
+
+.anggaran-form label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.anggaran-form input,
+.anggaran-form select {
+    display: block;
+    width: 100%;
+}
