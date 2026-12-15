@@ -65,6 +65,7 @@ $saldo = $pemasukan - $pengeluaran;
             <a href="transaksi.php">Riwayat Transaksi</a>
             <a href="laporan.php">Laporan Keuangan</a>
             <a href="logout.php" class="logout">Logout</a>
+            <a href="tabungan.php">Tabungan</a>
         </div>
     </div>
 

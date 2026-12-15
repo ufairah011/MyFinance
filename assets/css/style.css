@@ -190,3 +190,106 @@ body {
     display: block;
     width: 100%;
 }
+
+
+/* Halaman Tabungan */
+.tabungan-form {
+    max-width: 600px;
+    margin: 25px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    box-sizing: border-box;
+}
+
+.tabungan-form .form-group {
+    margin-bottom: 20px;
+}
+
+.tabungan-form label,
+.tambah-tabungan label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.tabungan-form input,
+.tambah-tabungan input {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+.tabungan-form button,
+.tambah-tabungan button {
+    width: 100%;
+    padding: 12px;
+    background: #166534;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.tabungan-form button:hover,
+.tambah-tabungan button:hover {
+    background: #14532d;
+}
+
+.daftar-tabungan {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.tabungan-card {
+    padding: 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.tabungan-card h3 {
+    color: #166534;
+    margin-top: 0;
+}
+
+.progress-container {
+    width: 100%;
+    height: 12px;
+    background: #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 12px 0 20px;
+}
+
+.progress-bar {
+    height: 100%;
+    background: #166534;
+    border-radius: 10px;
+}
+
+.tambah-tabungan {
+    margin-top: 20px;
+}
+
+.tambah-tabungan input {
+    margin-bottom: 12px;
+}
+
+.tabungan-selesai {
+    color: #166534;
+    font-weight: bold;
+}
+
+.pesan-error {
+    padding: 12px;
+    background: #fee2e2;
+    color: #991b1b;
+    border-radius: 6px;
+}
