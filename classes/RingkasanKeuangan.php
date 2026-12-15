@@ -36,7 +36,7 @@ class RingkasanKeuangan
 
         $hasil = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        return $hasil['total'] ?? 0;
+       return $hasil['total'] !== null ? $hasil['total'] : 0;
     }
 
     public function getSaldo()
