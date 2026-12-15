@@ -3,7 +3,7 @@
 class Database
 {
     private $host = "localhost";
-    private $dbname = "myfinance";
+    private $dbname = "my finance";
     private $username = "root";
     private $password = "";
     public $conn;
@@ -12,7 +12,7 @@ class Database
     {
         try {
             $this->conn = new PDO(
-                "mysql:host=" . $this->host . ";dbname=" . $this->dbname,
+                "mysql:host=" . $this->host . ";dbname=" . $this->dbname . ";charset=utf8mb4",
                 $this->username,
                 $this->password
             );
@@ -20,6 +20,11 @@ class Database
             $this->conn->setAttribute(
                 PDO::ATTR_ERRMODE,
                 PDO::ERRMODE_EXCEPTION
+            );
+
+            $this->conn->setAttribute(
+                PDO::ATTR_DEFAULT_FETCH_MODE,
+                PDO::FETCH_ASSOC
             );
 
             return $this->conn;
