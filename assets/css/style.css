@@ -10,6 +10,16 @@ body {
     padding: 20px;
 }
 
+.header {
+    background: #166534;
+    color: white;
+    padding: 20px;
+}
+
+.header h2 {
+    margin: 0;
+}
+
 .container {
     max-width: 900px;
     margin: 40px auto;
@@ -40,4 +50,12 @@ body {
 
 .logout {
     background: #dc2626 !important;
+}
+
+.footer {
+    background: #166534;
+    color: white;
+    text-align: center;
+    padding: 10px;
+    margin-top: 40px;
 }
