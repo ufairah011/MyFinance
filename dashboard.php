@@ -1,16 +1,13 @@
-
 <?php
-session_start();
+require_once 'includes/bootstrap.php';
 
-// Memastikan pengguna sudah login
-if (!isset($_SESSION["user_id"])) {
+if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit;
 }
 
-// Mengambil data pengguna dari Session
-$nama = $_SESSION["nama"] ?? "Pengguna";
-$email = $_SESSION["email"] ?? "";
+$nama = $_SESSION['nama'] ?? "Pengguna";
+$email = $_SESSION['email'] ?? "";
 ?>
 
 <!DOCTYPE html>
@@ -18,7 +15,6 @@ $email = $_SESSION["email"] ?? "";
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Dashboard MyFinance</title>
 
     <style>
@@ -26,7 +22,6 @@ $email = $_SESSION["email"] ?? "";
             font-family: Arial, sans-serif;
             background: #f1f5f9;
             margin: 0;
-            padding: 0;
         }
 
         .navbar {
@@ -48,54 +43,54 @@ $email = $_SESSION["email"] ?? "";
             box-shadow: 0 4px 10px rgba(0,0,0,0.1);
         }
 
-        .logout {
+        .menu a {
             display: inline-block;
-            background: #dc2626;
+            background: #166534;
             color: white;
-            padding: 10px 20px;
+            padding: 12px 18px;
+            margin: 8px 5px 8px 0;
             text-decoration: none;
             border-radius: 6px;
-            margin-top: 20px;
         }
 
-        .logout:hover {
-            background: #b91c1c;
+        .menu a:hover {
+            background: #14532d;
+        }
+
+        .logout {
+            background: #dc2626 !important;
         }
     </style>
 </head>
 
 <body>
 
-    <div class="navbar">
-        <h2>MyFinance</h2>
-        <p>Aplikasi Pengelolaan Keuangan</p>
-    </div>
+<div class="navbar">
+    <h2>MyFinance</h2>
+    <p>Aplikasi Pengelolaan Keuangan</p>
+</div>
 
-    <div class="container">
+<div class="container">
+    <div class="card">
+        <h1>Dashboard</h1>
 
-        <div class="card">
-            <h1>Dashboard</h1>
+        <h3>Selamat datang, <?= htmlspecialchars($nama) ?>!</h3>
+        <p>Login berhasil.</p>
+        <p>Nama pengguna: <?= htmlspecialchars($nama) ?></p>
+        <p>Email: <?= htmlspecialchars($email) ?></p>
 
-            <h3>Selamat datang, <?= htmlspecialchars($nama) ?>!</h3>
+        <hr>
 
-            <p>Login berhasil.</p>
+        <h3>Menu Keuangan</h3>
 
-            <p>Nama pengguna: <?= htmlspecialchars($nama) ?></p>
-
-            <p>Email: <?= htmlspecialchars($email) ?></p>
-
-            <hr>
-
-            <h3>Ringkasan Keuangan</h3>
-
-            <p>Saldo: Rp0</p>
-            <p>Total Pemasukan: Rp0</p>
-            <p>Total Pengeluaran: Rp0</p>
-
+        <div class="menu">
+            <a href="tambah.php">Tambah Transaksi</a>
+            <a href="transaksi.php">Riwayat Transaksi</a>
+            <a href="laporan.php">Laporan Keuangan</a>
             <a href="logout.php" class="logout">Logout</a>
         </div>
-
     </div>
+</div>
 
 </body>
 </html>
