@@ -31,52 +31,7 @@ $saldo = $pemasukan - $pengeluaran;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard MyFinance</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            margin: 0;
-        }
-
-        .navbar {
-            background: #166534;
-            color: white;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 40px auto;
-            padding: 20px;
-        }
-
-        .card {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
-        }
-
-        .menu a {
-            display: inline-block;
-            background: #166534;
-            color: white;
-            padding: 12px 18px;
-            margin: 8px 5px 8px 0;
-            text-decoration: none;
-            border-radius: 6px;
-        }
-
-        .menu a:hover {
-            background: #14532d;
-        }
-
-        .logout {
-            background: #dc2626 !important;
-        }
-    </style>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 
 <body>
