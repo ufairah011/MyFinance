@@ -31,6 +31,7 @@ $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <th>Kategori</th>
             <th>Jumlah</th>
             <th>Keterangan</th>
+            <th>Aksi</th>
         </tr>
 
         <?php foreach ($data as $item): ?>
@@ -40,12 +41,18 @@ $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <td><?= htmlspecialchars($item['nama_kategori']) ?></td>
             <td>Rp<?= number_format($item['jumlah'], 0, ',', '.') ?></td>
             <td><?= htmlspecialchars($item['keterangan'] ?? '') ?></td>
+            <td>
+                <a href="hapus.php?id=<?= $item['id'] ?>"
+                   onclick="return confirm('Yakin ingin menghapus transaksi ini?')">
+                    Hapus
+                </a>
+            </td>
         </tr>
         <?php endforeach; ?>
 
         <?php if (empty($data)): ?>
         <tr>
-            <td colspan="5">Belum ada transaksi.</td>
+            <td colspan="6">Belum ada transaksi.</td>
         </tr>
         <?php endif; ?>
     </table>
