@@ -1,7 +1,5 @@
 <?php
-
 require_once 'includes/bootstrap.php';
-
 requireLogin();
 
 $user_id = $_SESSION['user_id'];
@@ -13,12 +11,9 @@ $jumlah = $_POST['jumlah'] ?? '';
 $tanggal = $_POST['tanggal'] ?? date('Y-m-d');
 $keterangan = $_POST['keterangan'] ?? '';
 
-$stmt = $conn->prepare(
-    "SELECT id, nama_kategori, jenis
-     FROM kategori
-     ORDER BY nama_kategori ASC"
+$stmt = $conn->query(
+    "SELECT id, nama_kategori, jenis FROM kategori ORDER BY nama_kategori ASC"
 );
-$stmt->execute();
 $kategori = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -35,15 +30,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $tanggalValid = DateTime::createFromFormat('!Y-m-d', $tanggal);
 
-        if (
-            !$tanggalValid ||
-            $tanggalValid->format('Y-m-d') !== $tanggal
-        ) {
+        if (!$tanggalValid || $tanggalValid->format('Y-m-d') !== $tanggal) {
             $pesan = 'Tanggal transaksi tidak valid.';
         } else {
             $cek = $conn->prepare(
-                "SELECT id FROM kategori
-                 WHERE id = ? AND jenis = ?"
+                "SELECT id FROM kategori WHERE id = ? AND jenis = ?"
             );
             $cek->execute([$kategori_id, $jenis]);
 
@@ -52,10 +43,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $stmt = $conn->prepare(
                     "INSERT INTO transaksi
-                     (user_id, kategori_id, jumlah, keterangan, tanggal, jenis)
-                     VALUES (?, ?, ?, ?, ?, ?)"
+                    (user_id, kategori_id, jumlah, keterangan, tanggal, jenis)
+                    VALUES (?, ?, ?, ?, ?, ?)"
                 );
-
                 $stmt->execute([
                     $user_id,
                     $kategori_id,
@@ -73,7 +63,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 require_once 'includes/header.php';
-
 ?>
 
 <div class="page-heading">
@@ -84,9 +73,7 @@ require_once 'includes/header.php';
 </div>
 
 <?php if ($pesan !== ''): ?>
-    <div class="alert alert-error">
-        <?= e($pesan) ?>
-    </div>
+    <div class="alert alert-error"><?= e($pesan) ?></div>
 <?php endif; ?>
 
 <section class="content-card">
@@ -101,13 +88,10 @@ require_once 'includes/header.php';
         <div class="form-group">
             <label for="jenis">Jenis Transaksi</label>
             <select name="jenis" id="jenis" required>
-                <option value="pemasukan"
-                    <?= $jenis === 'pemasukan' ? 'selected' : '' ?>>
+                <option value="pemasukan" <?= $jenis === 'pemasukan' ? 'selected' : '' ?>>
                     Pemasukan
                 </option>
-
-                <option value="pengeluaran"
-                    <?= $jenis === 'pengeluaran' ? 'selected' : '' ?>>
+                <option value="pengeluaran" <?= $jenis === 'pengeluaran' ? 'selected' : '' ?>>
                     Pengeluaran
                 </option>
             </select>
@@ -117,7 +101,6 @@ require_once 'includes/header.php';
             <label for="kategori_id">Kategori</label>
             <select name="kategori_id" id="kategori_id" required>
                 <option value="">Pilih Kategori</option>
-
                 <?php foreach ($kategori as $item): ?>
                     <option
                         value="<?= e($item['id']) ?>"
@@ -166,9 +149,7 @@ require_once 'includes/header.php';
             ><?= e($keterangan) ?></textarea>
         </div>
 
-        <button type="submit" class="auth-button">
-            Simpan Transaksi
-        </button>
+        <button type="submit" class="auth-button">Simpan Transaksi</button>
     </form>
 </section>
 
@@ -180,7 +161,6 @@ document.addEventListener('DOMContentLoaded', function () {
     function filterKategori() {
         const jenisDipilih = jenisSelect.value;
         const pilihan = kategoriSelect.querySelectorAll('option[data-jenis]');
-
         let pilihanMasihValid = false;
 
         pilihan.forEach(function (option) {
@@ -189,18 +169,13 @@ document.addEventListener('DOMContentLoaded', function () {
             option.hidden = !sesuai;
             option.disabled = !sesuai;
 
-            if (sesuai && option.selected) {
-                pilihanMasihValid = true;
-            }
+            if (sesuai && option.selected) pilihanMasihValid = true;
         });
 
-        if (!pilihanMasihValid) {
-            kategoriSelect.value = '';
-        }
+        if (!pilihanMasihValid) kategoriSelect.value = '';
     }
 
     jenisSelect.addEventListener('change', filterKategori);
-
     filterKategori();
 });
 </script>

@@ -3,18 +3,16 @@
 require_once 'includes/bootstrap.php';
 requireLogin();
 
+$user_id = $_SESSION['user_id'];
 $pesan = '';
 $jenisPesan = '';
 
-$stmt = $conn->prepare(
-    "SELECT id, nama, email, password
-     FROM users
-     WHERE id = ?"
-);
-$stmt->execute([$_SESSION['user_id']]);
+$stmt = $conn->prepare("SELECT id, nama, email, password FROM users WHERE id = ?");
+$stmt->execute([$user_id]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$user) {
+    $_SESSION = [];
     session_destroy();
     header('Location: login.php');
     exit;
@@ -22,7 +20,6 @@ if (!$user) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifyCsrf();
-
     $aksi = $_POST['aksi'] ?? '';
 
     if ($aksi === 'profil') {
@@ -31,34 +28,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($nama === '' || $email === '') {
             $pesan = 'Nama dan email wajib diisi.';
-            $jenisPesan = 'error';
         } elseif (strlen($nama) > 100) {
             $pesan = 'Nama maksimal 100 karakter.';
-            $jenisPesan = 'error';
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $pesan = 'Format email tidak valid.';
-            $jenisPesan = 'error';
         } elseif (strlen($email) > 100) {
             $pesan = 'Email maksimal 100 karakter.';
-            $jenisPesan = 'error';
         } else {
-            $cek = $conn->prepare(
-                "SELECT id FROM users WHERE email = ? AND id != ?"
-            );
-            $cek->execute([$email, $_SESSION['user_id']]);
+            $cek = $conn->prepare("SELECT id FROM users WHERE email = ? AND id != ?");
+            $cek->execute([$email, $user_id]);
 
             if ($cek->fetch()) {
                 $pesan = 'Email sudah digunakan akun lain.';
-                $jenisPesan = 'error';
             } else {
-                $update = $conn->prepare(
-                    "UPDATE users SET nama = ?, email = ? WHERE id = ?"
-                );
-                $update->execute([
-                    $nama,
-                    $email,
-                    $_SESSION['user_id']
-                ]);
+                $update = $conn->prepare("UPDATE users SET nama = ?, email = ? WHERE id = ?");
+                $update->execute([$nama, $email, $user_id]);
 
                 $_SESSION['nama'] = $nama;
                 $_SESSION['email'] = $email;
@@ -67,48 +51,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $jenisPesan = 'success';
             }
         }
+
+        if ($jenisPesan !== 'success') {
+            $jenisPesan = 'error';
+        }
+
     } elseif ($aksi === 'password') {
         $passwordLama = $_POST['password_lama'] ?? '';
         $passwordBaru = $_POST['password_baru'] ?? '';
         $konfirmasi = $_POST['konfirmasi'] ?? '';
 
-        if (
-            $passwordLama === '' ||
-            $passwordBaru === '' ||
-            $konfirmasi === ''
-        ) {
+        if ($passwordLama === '' || $passwordBaru === '' || $konfirmasi === '') {
             $pesan = 'Semua kolom password wajib diisi.';
-            $jenisPesan = 'error';
         } elseif (!password_verify($passwordLama, $user['password'])) {
             $pesan = 'Password lama tidak sesuai.';
-            $jenisPesan = 'error';
         } elseif (strlen($passwordBaru) < 8) {
             $pesan = 'Password baru minimal 8 karakter.';
-            $jenisPesan = 'error';
         } elseif ($passwordBaru !== $konfirmasi) {
             $pesan = 'Konfirmasi password tidak cocok.';
-            $jenisPesan = 'error';
         } else {
             $hash = password_hash($passwordBaru, PASSWORD_DEFAULT);
-
-            $update = $conn->prepare(
-                "UPDATE users SET password = ? WHERE id = ?"
-            );
-            $update->execute([
-                $hash,
-                $_SESSION['user_id']
-            ]);
+            $update = $conn->prepare("UPDATE users SET password = ? WHERE id = ?");
+            $update->execute([$hash, $user_id]);
 
             $pesan = 'Password berhasil diganti.';
             $jenisPesan = 'success';
-
-            $stmt = $conn->prepare(
-                "SELECT id, nama, email, password
-                 FROM users WHERE id = ?"
-            );
-            $stmt->execute([$_SESSION['user_id']]);
-            $user = $stmt->fetch(PDO::FETCH_ASSOC);
         }
+
+        if ($jenisPesan !== 'success') {
+            $jenisPesan = 'error';
+        }
+
     } elseif ($aksi === 'hapus_akun') {
         $passwordHapus = $_POST['password_hapus'] ?? '';
 
@@ -120,16 +93,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $conn->beginTransaction();
 
                 foreach (['transaksi', 'anggaran', 'tabungan'] as $tabel) {
-                    $hapus = $conn->prepare(
-                        "DELETE FROM `$tabel` WHERE user_id = ?"
-                    );
-                    $hapus->execute([$_SESSION['user_id']]);
+                    $hapus = $conn->prepare("DELETE FROM `$tabel` WHERE user_id = ?");
+                    $hapus->execute([$user_id]);
                 }
 
-                $hapusUser = $conn->prepare(
-                    "DELETE FROM users WHERE id = ?"
-                );
-                $hapusUser->execute([$_SESSION['user_id']]);
+                $hapus = $conn->prepare("DELETE FROM users WHERE id = ?");
+                $hapus->execute([$user_id]);
 
                 $conn->commit();
 
@@ -150,15 +119,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$stmt = $conn->prepare(
-    "SELECT id, nama, email, password
-     FROM users WHERE id = ?"
-);
-$stmt->execute([$_SESSION['user_id']]);
+$stmt = $conn->prepare("SELECT id, nama, email, password FROM users WHERE id = ?");
+$stmt->execute([$user_id]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
 require_once 'includes/header.php';
-
 ?>
 
 <div class="page-heading">
@@ -188,29 +153,15 @@ require_once 'includes/header.php';
 
             <div class="form-group">
                 <label>Nama Lengkap</label>
-                <input
-                    type="text"
-                    name="nama"
-                    maxlength="100"
-                    value="<?= e($user['nama']) ?>"
-                    required
-                >
+                <input type="text" name="nama" maxlength="100" value="<?= e($user['nama']) ?>" required>
             </div>
 
             <div class="form-group">
                 <label>Email</label>
-                <input
-                    type="email"
-                    name="email"
-                    maxlength="100"
-                    value="<?= e($user['email']) ?>"
-                    required
-                >
+                <input type="email" name="email" maxlength="100" value="<?= e($user['email']) ?>" required>
             </div>
 
-            <button type="submit" class="auth-button">
-                Simpan Perubahan
-            </button>
+            <button type="submit" class="auth-button">Simpan Perubahan</button>
         </form>
     </section>
 
@@ -226,36 +177,20 @@ require_once 'includes/header.php';
 
             <div class="form-group">
                 <label>Password Lama</label>
-                <input
-                    type="password"
-                    name="password_lama"
-                    required
-                >
+                <input type="password" name="password_lama" required>
             </div>
 
             <div class="form-group">
                 <label>Password Baru</label>
-                <input
-                    type="password"
-                    name="password_baru"
-                    minlength="8"
-                    required
-                >
+                <input type="password" name="password_baru" minlength="8" required>
             </div>
 
             <div class="form-group">
                 <label>Konfirmasi Password Baru</label>
-                <input
-                    type="password"
-                    name="konfirmasi"
-                    minlength="8"
-                    required
-                >
+                <input type="password" name="konfirmasi" minlength="8" required>
             </div>
 
-            <button type="submit" class="auth-button">
-                Ganti Password
-            </button>
+            <button type="submit" class="auth-button">Ganti Password</button>
         </form>
     </section>
 
@@ -269,25 +204,16 @@ require_once 'includes/header.php';
             </p>
         </div>
 
-        <form
-            method="POST"
-            onsubmit="return confirm('Yakin ingin menghapus akun dan seluruh datanya?');"
-        >
+        <form method="POST" onsubmit="return confirm('Yakin ingin menghapus akun dan seluruh datanya?');">
             <?= csrfField() ?>
             <input type="hidden" name="aksi" value="hapus_akun">
 
             <div class="form-group">
                 <label>Masukkan Password untuk Konfirmasi</label>
-                <input
-                    type="password"
-                    name="password_hapus"
-                    required
-                >
+                <input type="password" name="password_hapus" required>
             </div>
 
-            <button type="submit" class="danger-button">
-                Hapus Akun Saya
-            </button>
+            <button type="submit" class="danger-button">Hapus Akun Saya</button>
         </form>
     </section>
 
