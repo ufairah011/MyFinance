@@ -1,29 +1,34 @@
 <?php
+
 require_once 'includes/bootstrap.php';
 
-if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
-    exit;
-}
+requireLogin();
+
+$user_id = $_SESSION['user_id'];
 
 $query = "SELECT transaksi.*, kategori.nama_kategori
           FROM transaksi
           JOIN kategori ON transaksi.kategori_id = kategori.id
           WHERE transaksi.user_id = ?
-          ORDER BY transaksi.tanggal DESC";
+          ORDER BY transaksi.tanggal DESC, transaksi.id DESC";
 
 $stmt = $conn->prepare($query);
-$stmt->execute([$_SESSION['user_id']]);
+$stmt->execute([$user_id]);
+
 $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+require_once 'includes/header.php';
+
 ?>
 
-<?php require_once 'includes/header.php'; ?>
+<h2>Riwayat Transaksi</h2>
 
-    <h2>Riwayat Transaksi</h2>
+<a href="tambah.php" class="btn">Tambah Transaksi</a>
 
-    <a href="tambah.php">Tambah Transaksi</a>
+<div class="table-responsive">
 
     <table border="1" cellpadding="10" cellspacing="0">
+
         <tr>
             <th>Tanggal</th>
             <th>Jenis</th>
@@ -34,28 +39,64 @@ $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </tr>
 
         <?php foreach ($data as $item): ?>
-        <tr>
-            <td><?= htmlspecialchars($item['tanggal']) ?></td>
-            <td><?= htmlspecialchars($item['jenis']) ?></td>
-            <td><?= htmlspecialchars($item['nama_kategori']) ?></td>
-            <td>Rp<?= number_format($item['jumlah'], 0, ',', '.') ?></td>
-            <td><?= htmlspecialchars($item['keterangan'] ?? '') ?></td>
-            <td>
-                <a href="hapus.php?id=<?= $item['id'] ?>"
-                   onclick="return confirm('Yakin ingin menghapus transaksi ini?')">
-                    Hapus
-                </a>
-            </td>
-        </tr>
+
+            <tr>
+
+                <td><?= e($item['tanggal']) ?></td>
+
+                <td><?= e(ucfirst($item['jenis'])) ?></td>
+
+                <td><?= e($item['nama_kategori']) ?></td>
+
+                <td>
+                    Rp<?= number_format(
+                        (float) $item['jumlah'],
+                        0,
+                        ',',
+                        '.'
+                    ) ?>
+                </td>
+
+                <td><?= e($item['keterangan'] ?? '-') ?></td>
+
+                <td>
+
+                    <form
+                        action="hapus.php"
+                        method="POST"
+                        onsubmit="return confirm('Yakin ingin menghapus transaksi ini?')"
+                    >
+
+                        <?= csrfField() ?>
+
+                        <input
+                            type="hidden"
+                            name="id"
+                            value="<?= e($item['id']) ?>"
+                        >
+
+                        <button type="submit" class="logout">
+                            Hapus
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
         <?php endforeach; ?>
 
         <?php if (empty($data)): ?>
-        <tr>
-            <td colspan="6">Belum ada transaksi.</td>
-        </tr>
+
+            <tr>
+                <td colspan="6">Belum ada transaksi.</td>
+            </tr>
+
         <?php endif; ?>
+
     </table>
 
-</main>
+</div>
 
 <?php require_once 'includes/footer.php'; ?>

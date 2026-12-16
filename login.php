@@ -1,25 +1,32 @@
 <?php
-session_start();
 
-require_once __DIR__ . '/config/Database.php';
+require_once 'includes/bootstrap.php';
 
-$database = new Database();
-$db = $database->connect();
+if (isset($_SESSION['user_id'])) {
+    header('Location: dashboard.php');
+    exit;
+}
 
-$pesan = "";
+$pesan = '';
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $email = trim($_POST["email"] ?? "");
-    $password = $_POST["password"] ?? "";
+    verifyCsrf();
 
-    if (empty($email) || empty($password)) {
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
 
-        $pesan = "Email dan password wajib diisi!";
+    if ($email === '' || $password === '') {
+
+        $pesan = 'Email dan password wajib diisi.';
+
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+
+        $pesan = 'Format email tidak valid.';
 
     } else {
 
-        $stmt = $db->prepare(
+        $stmt = $conn->prepare(
             "SELECT id, nama, email, password
              FROM users
              WHERE email = ?"
@@ -29,23 +36,24 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($user && password_verify($password, $user["password"])) {
+        if ($user && password_verify($password, $user['password'])) {
 
             session_regenerate_id(true);
 
-            $_SESSION["user_id"] = $user["id"];
-            $_SESSION["nama"] = $user["nama"];
-            $_SESSION["email"] = $user["email"];
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['nama'] = $user['nama'];
+            $_SESSION['email'] = $user['email'];
 
-            header("Location: dashboard.php");
+            header('Location: dashboard.php');
             exit;
 
         } else {
 
-            $pesan = "Email atau password salah!";
+            $pesan = 'Email atau password salah.';
         }
     }
 }
+
 ?>
 
 <!DOCTYPE html>
@@ -58,37 +66,54 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </head>
 <body>
 
-    <div class="login-container">
-        <div class="login-card">
+<div class="login-container">
 
-            <h2>MyFinance</h2>
-            <p>Aplikasi Pengelolaan Keuangan Pribadi</p>
+    <div class="login-card">
 
-            <?php if ($pesan !== ""): ?>
-                <div class="pesan-error">
-                    <?= htmlspecialchars($pesan) ?>
-                </div>
-            <?php endif; ?>
+        <h2>MyFinance</h2>
 
-            <form method="POST" action="">
+        <p>Aplikasi Pengelolaan Keuangan Pribadi</p>
 
-                <label>Email</label>
-                <input type="email" name="email" placeholder="Masukkan email" required>
+        <?php if ($pesan !== ''): ?>
+            <div class="pesan-error">
+                <?= e($pesan) ?>
+            </div>
+        <?php endif; ?>
 
-                <label>Password</label>
-                <input type="password" name="password" placeholder="Masukkan password" required>
+        <form method="POST">
 
-                <button type="submit">Login</button>
+            <?= csrfField() ?>
 
-            </form>
+            <label>Email</label>
 
-            <p>
-                Belum punya akun?
-                <a href="register.php">Daftar di sini</a>
-            </p>
+            <input
+                type="email"
+                name="email"
+                placeholder="Masukkan email"
+                required
+            >
 
-        </div>
+            <label>Password</label>
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Masukkan password"
+                required
+            >
+
+            <button type="submit">Login</button>
+
+        </form>
+
+        <p>
+            Belum punya akun?
+            <a href="register.php">Daftar di sini</a>
+        </p>
+
     </div>
+
+</div>
 
 </body>
 </html>

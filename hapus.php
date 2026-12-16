@@ -1,21 +1,32 @@
 <?php
+
 require_once 'includes/bootstrap.php';
 
-if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+requireLogin();
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: transaksi.php');
     exit;
 }
 
-if (isset($_GET['id'])) {
-    $id = $_GET['id'];
+verifyCsrf();
 
-    $query = "DELETE FROM transaksi
-              WHERE id = ? AND user_id = ?";
+$id = $_POST['id'] ?? '';
 
-    $stmt = $conn->prepare($query);
-    $stmt->execute([$id, $_SESSION['user_id']]);
+if (!filter_var($id, FILTER_VALIDATE_INT)) {
+    header('Location: transaksi.php');
+    exit;
 }
 
-header("Location: transaksi.php");
+$query = "DELETE FROM transaksi
+          WHERE id = ? AND user_id = ?";
+
+$stmt = $conn->prepare($query);
+
+$stmt->execute([
+    $id,
+    $_SESSION['user_id']
+]);
+
+header('Location: transaksi.php');
 exit;
-?>

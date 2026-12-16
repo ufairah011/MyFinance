@@ -1,14 +1,12 @@
 <?php
+
 require_once 'includes/bootstrap.php';
 
-if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
-    exit;
-}
+requireLogin();
 
 $user_id = $_SESSION['user_id'];
-$nama = $_SESSION['nama'] ?? "Pengguna";
-$email = $_SESSION['email'] ?? "";
+$nama = $_SESSION['nama'] ?? 'Pengguna';
+$email = $_SESSION['email'] ?? '';
 
 $query = "SELECT
     SUM(CASE WHEN jenis = 'pemasukan' THEN jumlah ELSE 0 END) AS pemasukan,
@@ -18,62 +16,54 @@ $query = "SELECT
 
 $stmt = $conn->prepare($query);
 $stmt->execute([$user_id]);
+
 $data = $stmt->fetch(PDO::FETCH_ASSOC);
 
-$pemasukan = $data['pemasukan'] ?? 0;
-$pengeluaran = $data['pengeluaran'] ?? 0;
+$pemasukan = (float) ($data['pemasukan'] ?? 0);
+$pengeluaran = (float) ($data['pengeluaran'] ?? 0);
 $saldo = $pemasukan - $pengeluaran;
+
+require_once 'includes/header.php';
+
 ?>
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard MyFinance</title>
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
-
-<body>
-
-<div class="navbar">
-    <h2>MyFinance</h2>
-    <p>Aplikasi Pengelolaan Keuangan</p>
+<div class="card">
+    <h1>Dashboard</h1>
+    <h3>Selamat datang, <?= e($nama) ?>!</h3>
+    <p>Kelola keuangan pribadimu dengan lebih mudah.</p>
+    <p>Nama pengguna: <?= e($nama) ?></p>
+    <p>Email: <?= e($email) ?></p>
 </div>
 
-<div class="container">
+<div class="card">
+    <h3>Ringkasan Keuangan</h3>
 
-    <div class="card">
-        <h1>Dashboard</h1>
-        <h3>Selamat datang, <?= htmlspecialchars($nama) ?>!</h3>
-        <p>Login berhasil.</p>
-        <p>Nama pengguna: <?= htmlspecialchars($nama) ?></p>
-        <p>Email: <?= htmlspecialchars($email) ?></p>
+    <p>
+        Saldo:
+        <strong>Rp<?= number_format($saldo, 0, ',', '.') ?></strong>
+    </p>
+
+    <p>
+        Total Pemasukan:
+        Rp<?= number_format($pemasukan, 0, ',', '.') ?>
+    </p>
+
+    <p>
+        Total Pengeluaran:
+        Rp<?= number_format($pengeluaran, 0, ',', '.') ?>
+    </p>
+</div>
+
+<div class="card">
+    <h3>Menu Keuangan</h3>
+
+    <div class="menu">
+        <a href="tambah.php">Tambah Transaksi</a>
+        <a href="transaksi.php">Riwayat Transaksi</a>
+        <a href="laporan.php">Laporan Keuangan</a>
+        <a href="anggaran.php">Anggaran</a>
+        <a href="tabungan.php">Tabungan</a>
     </div>
-
-    <div class="card">
-        <h3>Ringkasan Keuangan</h3>
-        <p>Saldo: Rp<?= number_format($saldo, 0, ',', '.') ?></p>
-        <p>Total Pemasukan: Rp<?= number_format($pemasukan, 0, ',', '.') ?></p>
-        <p>Total Pengeluaran: Rp<?= number_format($pengeluaran, 0, ',', '.') ?></p>
-    </div>
-
-    <div class="card">
-        <h3>Menu Keuangan</h3>
-
-        <div class="menu">
-            <a href="tambah.php">Tambah Transaksi</a>
-            <a href="transaksi.php">Riwayat Transaksi</a>
-            <a href="laporan.php">Laporan Keuangan</a>
-            <a href="anggaran.php">Anggaran</a>
-            <a href="tabungan.php">Tabungan</a>
-            <a href="logout.php" class="logout">Logout</a>
-        </div>
-    </div>
-
 </div>
 
 <?php require_once 'includes/footer.php'; ?>
-
-</body>
-</html>

@@ -2,45 +2,27 @@
 
 class RingkasanKeuangan
 {
-    private $conn;
-    private $userId;
+    private $pemasukan;
+    private $pengeluaran;
 
-    public function __construct($conn, $userId)
+    public function __construct($pemasukan = 0, $pengeluaran = 0)
     {
-        $this->conn = $conn;
-        $this->userId = $userId;
+        $this->pemasukan = (float) $pemasukan;
+        $this->pengeluaran = (float) $pengeluaran;
     }
 
-    public function getTotalPemasukan()
+    public function getPemasukan()
     {
-        return $this->getTotal("pemasukan");
+        return $this->pemasukan;
     }
 
-    public function getTotalPengeluaran()
+    public function getPengeluaran()
     {
-        return $this->getTotal("pengeluaran");
-    }
-
-    private function getTotal($jenis)
-    {
-        $sql = "SELECT SUM(jumlah) AS total
-                FROM transaksi
-                WHERE user_id = :user_id AND jenis = :jenis";
-
-        $stmt = $this->conn->prepare($sql);
-
-        $stmt->execute([
-            ':user_id' => $this->userId,
-            ':jenis' => $jenis
-        ]);
-
-        $hasil = $stmt->fetch(PDO::FETCH_ASSOC);
-
-       return $hasil['total'] !== null ? $hasil['total'] : 0;
+        return $this->pengeluaran;
     }
 
     public function getSaldo()
     {
-        return $this->getTotalPemasukan() - $this->getTotalPengeluaran();
+        return $this->pemasukan - $this->pengeluaran;
     }
 }

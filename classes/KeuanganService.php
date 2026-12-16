@@ -7,50 +7,91 @@ require_once __DIR__ . '/RingkasanKeuangan.php';
 class KeuanganService
 {
     private $conn;
-    private $userId;
 
-    public function __construct($conn, $userId)
+    public function __construct(PDO $conn)
     {
         $this->conn = $conn;
-        $this->userId = $userId;
     }
 
-    public function tambahPemasukan($kategoriId, $jumlah, $keterangan, $tanggal)
+    public function getRingkasan($user_id)
     {
-        $pemasukan = new Pemasukan(
-            $this->conn,
-            $this->userId,
-            $kategoriId,
-            $jumlah,
-            $keterangan,
-            $tanggal
+        $query = "SELECT
+            SUM(CASE
+                WHEN jenis = 'pemasukan' THEN jumlah
+                ELSE 0
+            END) AS pemasukan,
+            SUM(CASE
+                WHEN jenis = 'pengeluaran' THEN jumlah
+                ELSE 0
+            END) AS pengeluaran
+            FROM transaksi
+            WHERE user_id = ?";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute([$user_id]);
+
+        $data = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return new RingkasanKeuangan(
+            $data['pemasukan'] ?? 0,
+            $data['pengeluaran'] ?? 0
+        );
+    }
+
+    public function getTransaksi($user_id)
+    {
+        $query = "SELECT transaksi.*, kategori.nama_kategori
+                  FROM transaksi
+                  JOIN kategori
+                  ON transaksi.kategori_id = kategori.id
+                  WHERE transaksi.user_id = ?
+                  ORDER BY transaksi.tanggal DESC, transaksi.id DESC";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute([$user_id]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function tambahTransaksi(
+        $user_id,
+        $kategori_id,
+        $jumlah,
+        $keterangan,
+        $tanggal,
+        $jenis
+    ) {
+        if (!in_array($jenis, ['pemasukan', 'pengeluaran'], true)) {
+            return false;
+        }
+
+        if (!is_numeric($jumlah) || (float) $jumlah <= 0) {
+            return false;
+        }
+
+        $cek = $this->conn->prepare(
+            "SELECT id FROM kategori WHERE id = ? AND jenis = ?"
         );
 
-        return $pemasukan->tambahTransaksi();
-    }
+        $cek->execute([$kategori_id, $jenis]);
 
-    public function tambahPengeluaran($kategoriId, $jumlah, $keterangan, $tanggal)
-    {
-        $pengeluaran = new Pengeluaran(
-            $this->conn,
-            $this->userId,
-            $kategoriId,
+        if (!$cek->fetch()) {
+            return false;
+        }
+
+        $query = "INSERT INTO transaksi
+                  (user_id, kategori_id, jumlah, keterangan, tanggal, jenis)
+                  VALUES (?, ?, ?, ?, ?, ?)";
+
+        $stmt = $this->conn->prepare($query);
+
+        return $stmt->execute([
+            $user_id,
+            $kategori_id,
             $jumlah,
             $keterangan,
-            $tanggal
-        );
-
-        return $pengeluaran->tambahTransaksi();
-    }
-
-    public function getRingkasan()
-    {
-        $ringkasan = new RingkasanKeuangan($this->conn, $this->userId);
-
-        return [
-            'pemasukan' => $ringkasan->getTotalPemasukan(),
-            'pengeluaran' => $ringkasan->getTotalPengeluaran(),
-            'saldo' => $ringkasan->getSaldo()
-        ];
+            $tanggal,
+            $jenis
+        ]);
     }
 }

@@ -1,7 +1,7 @@
+</main>
+
 <footer class="footer">
-    <div class="container">
-        <p>&copy; 2026 MyFinance. Aplikasi Pengelolaan Keuangan Pribadi.</p>
-    </div>
+    <p>&copy; <?= date('Y') ?> MyFinance. Aplikasi Pengelolaan Keuangan Pribadi.</p>
 </footer>
 
 </body>

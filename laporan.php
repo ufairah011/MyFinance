@@ -1,10 +1,8 @@
 <?php
+
 require_once 'includes/bootstrap.php';
 
-if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
-    exit;
-}
+requireLogin();
 
 $user_id = $_SESSION['user_id'];
 
@@ -16,28 +14,40 @@ $query = "SELECT
 
 $stmt = $conn->prepare($query);
 $stmt->execute([$user_id]);
+
 $data = $stmt->fetch(PDO::FETCH_ASSOC);
 
-$pemasukan = $data['pemasukan'] ?? 0;
-$pengeluaran = $data['pengeluaran'] ?? 0;
+$pemasukan = (float) ($data['pemasukan'] ?? 0);
+$pengeluaran = (float) ($data['pengeluaran'] ?? 0);
 $saldo = $pemasukan - $pengeluaran;
+
+require_once 'includes/header.php';
+
 ?>
 
-<?php require_once 'includes/header.php'; ?>
+<h2>Laporan Keuangan</h2>
 
-    <h2>Laporan Keuangan</h2>
+<div class="card">
 
     <h3>Total Pemasukan</h3>
     <p>Rp<?= number_format($pemasukan, 0, ',', '.') ?></p>
 
+</div>
+
+<div class="card">
+
     <h3>Total Pengeluaran</h3>
     <p>Rp<?= number_format($pengeluaran, 0, ',', '.') ?></p>
+
+</div>
+
+<div class="card">
 
     <h3>Saldo Akhir</h3>
     <p>Rp<?= number_format($saldo, 0, ',', '.') ?></p>
 
-    <a href="dashboard.php">Kembali ke Dashboard</a>
+</div>
 
-</main>
+<a href="dashboard.php">Kembali ke Dashboard</a>
 
 <?php require_once 'includes/footer.php'; ?>

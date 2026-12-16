@@ -1,31 +1,54 @@
 <?php
 
-function formatRupiah($jumlah)
+function e($value)
 {
-    return 'Rp ' . number_format($jumlah, 0, ',', '.');
+    return htmlspecialchars(
+        (string) $value,
+        ENT_QUOTES,
+        'UTF-8'
+    );
 }
 
-function redirect($halaman)
+function csrfToken()
 {
-    header("Location: " . $halaman);
-    exit;
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+
+    return $_SESSION['csrf_token'];
 }
 
-function isLogin()
+function csrfField()
 {
-    return isset($_SESSION['user_id']);
+    return '<input type="hidden" name="csrf_token" value="' .
+        e(csrfToken()) . '">';
 }
 
-function harusLogin()
+function verifyCsrf()
 {
-    if (!isLogin()) {
-        redirect('login.php');
+    $token = $_POST['csrf_token'] ?? '';
+
+    if (
+        !is_string($token) ||
+        empty($_SESSION['csrf_token']) ||
+        !hash_equals($_SESSION['csrf_token'], $token)
+    ) {
+        http_response_code(403);
+        exit('Permintaan tidak valid. Silakan muat ulang halaman.');
     }
 }
 
-function harusLogout()
+function requireLogin()
 {
-    if (isLogin()) {
-        redirect('dashboard.php');
+    if (!isset($_SESSION['user_id'])) {
+        header('Location: login.php');
+        exit;
     }
+}
+
+function validAmount($amount)
+{
+    return is_numeric($amount) &&
+        is_finite((float) $amount) &&
+        (float) $amount > 0;
 }

@@ -2,6 +2,11 @@
 
 interface TransaksiInterface
 {
-    public function tambahTransaksi();
-    public function getTransaksi();
+    public function getJenis();
+
+    public function getJumlah();
+
+    public function getKeterangan();
+
+    public function hitungTotal();
 }

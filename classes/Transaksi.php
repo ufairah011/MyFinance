@@ -1,23 +1,14 @@
 <?php
 
-require_once __DIR__ . '/TransaksiInterface.php';
-
 abstract class Transaksi implements TransaksiInterface
 {
-    protected $id;
-    protected $userId;
-    protected $kategoriId;
     protected $jumlah;
     protected $keterangan;
-    protected $tanggal;
 
-    public function __construct($userId, $kategoriId, $jumlah, $keterangan, $tanggal)
+    public function __construct($jumlah, $keterangan = '')
     {
-        $this->userId = $userId;
-        $this->kategoriId = $kategoriId;
-        $this->jumlah = $jumlah;
+        $this->jumlah = (float) $jumlah;
         $this->keterangan = $keterangan;
-        $this->tanggal = $tanggal;
     }
 
     public function getJumlah()
@@ -25,10 +16,13 @@ abstract class Transaksi implements TransaksiInterface
         return $this->jumlah;
     }
 
-    public function getTanggal()
+    public function getKeterangan()
     {
-        return $this->tanggal;
+        return $this->keterangan;
     }
 
-    abstract public function getJenis();
+    public function hitungTotal()
+    {
+        return $this->jumlah;
+    }
 }

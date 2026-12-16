@@ -8,11 +8,19 @@
 </head>
 <body>
 
-<header class="navbar">
-    <div class="container">
-        <h2>MyFinance</h2>
-        <p>Aplikasi Pengelolaan Keuangan</p>
+<div class="navbar">
+    <h2>MyFinance</h2>
+    <p>Aplikasi Pengelolaan Keuangan Pribadi</p>
+
+    <div class="menu">
+        <a href="dashboard.php">Dashboard</a>
+        <a href="tambah.php">Tambah Transaksi</a>
+        <a href="transaksi.php">Riwayat Transaksi</a>
+        <a href="laporan.php">Laporan</a>
+        <a href="anggaran.php">Anggaran</a>
+        <a href="tabungan.php">Tabungan</a>
+        <a href="logout.php" class="logout">Logout</a>
     </div>
-</header>
+</div>
 
 <main class="container">
