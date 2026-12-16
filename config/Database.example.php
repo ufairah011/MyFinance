@@ -3,14 +3,15 @@
 class Database
 {
     private $host = 'localhost';
-    private $db_name = 'NAMA_DATABASE_HOSTING';
-    private $username = 'USERNAME_DATABASE_HOSTING';
-    private $password = 'PASSWORD_DATABASE_HOSTING';
+    private $db_name = 'myfinance_baru';
+    private $username = 'root';
+    private $password = '';
 
     public function connect()
     {
-        try {
+        $conn = null;
 
+        try {
             $conn = new PDO(
                 "mysql:host={$this->host};dbname={$this->db_name};charset=utf8mb4",
                 $this->username,
@@ -32,15 +33,11 @@ class Database
                 false
             );
 
-            return $conn;
-
         } catch (PDOException $e) {
-
             error_log($e->getMessage());
-
-            http_response_code(500);
-
-            exit('Koneksi database gagal. Periksa konfigurasi database hosting.');
+            die('Koneksi database gagal. Periksa konfigurasi database.');
         }
+
+        return $conn;
     }
 }
