@@ -1,13 +1,16 @@
 <?php
-require_once __DIR__ . '/config/Database.php';
-
 session_start();
+
+require_once __DIR__ . '/config/Database.php';
 
 $database = new Database();
 $db = $database->connect();
 
 $pesan = "";
 $jenisPesan = "";
+
+$nama = "";
+$email = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
@@ -17,18 +20,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $konfirmasi = $_POST["konfirmasi"] ?? "";
 
     if (empty($nama) || empty($email) || empty($password) || empty($konfirmasi)) {
+
         $pesan = "Semua kolom wajib diisi!";
         $jenisPesan = "error";
 
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+
         $pesan = "Format email tidak valid!";
         $jenisPesan = "error";
 
     } elseif (strlen($password) < 8) {
+
         $pesan = "Password minimal 8 karakter!";
         $jenisPesan = "error";
 
     } elseif ($password !== $konfirmasi) {
+
         $pesan = "Konfirmasi password tidak cocok!";
         $jenisPesan = "error";
 
@@ -41,6 +48,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $cek->execute([$email]);
 
         if ($cek->fetch()) {
+
             $pesan = "Email sudah terdaftar!";
             $jenisPesan = "error";
 
@@ -64,6 +72,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             $pesan = "Registrasi berhasil! Silakan login.";
             $jenisPesan = "success";
+
+            $nama = "";
+            $email = "";
         }
     }
 }
@@ -74,44 +85,72 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register MyFinance</title>
+    <title>Registrasi MyFinance</title>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
-    <h2>Daftar Akun MyFinance</h2>
+    <div class="login-container">
+        <div class="login-card">
 
-    <?php if ($pesan !== ""): ?>
-        <p>
-            <?= htmlspecialchars($pesan) ?>
-        </p>
-    <?php endif; ?>
+            <h2>MyFinance</h2>
+            <p>Buat Akun Pengelolaan Keuangan Pribadi</p>
 
-    <form method="POST" action="">
+            <?php if ($pesan !== ""): ?>
+                <div class="pesan-register <?= htmlspecialchars($jenisPesan) ?>">
+                    <?= htmlspecialchars($pesan) ?>
+                </div>
+            <?php endif; ?>
 
-        <label>Nama Lengkap</label><br>
-        <input type="text" name="nama" required>
-        <br><br>
+            <form method="POST" action="">
 
-        <label>Email</label><br>
-        <input type="email" name="email" required>
-        <br><br>
+                <label>Nama Lengkap</label>
+                <input
+                    type="text"
+                    name="nama"
+                    placeholder="Masukkan nama lengkap"
+                    value="<?= htmlspecialchars($nama) ?>"
+                    required
+                >
 
-        <label>Password</label><br>
-        <input type="password" name="password" minlength="8" required>
-        <br><br>
+                <label>Email</label>
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Masukkan email"
+                    value="<?= htmlspecialchars($email) ?>"
+                    required
+                >
 
-        <label>Konfirmasi Password</label><br>
-        <input type="password" name="konfirmasi" minlength="8" required>
-        <br><br>
+                <label>Password</label>
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Minimal 8 karakter"
+                    minlength="8"
+                    required
+                >
 
-        <button type="submit">Daftar</button>
+                <label>Konfirmasi Password</label>
+                <input
+                    type="password"
+                    name="konfirmasi"
+                    placeholder="Ulangi password"
+                    minlength="8"
+                    required
+                >
 
-    </form>
+                <button type="submit">Daftar</button>
 
-    <p>
-        Sudah punya akun?
-        <a href="login.php">Login di sini</a>
-    </p>
+            </form>
+
+            <p>
+                Sudah punya akun?
+                <a href="login.php">Login di sini</a>
+            </p>
+
+        </div>
+    </div>
 
 </body>
 </html>
