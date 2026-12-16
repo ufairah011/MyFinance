@@ -22,56 +22,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($nama === '' || $email === '' || $password === '' || $konfirmasi === '') {
         $pesan = 'Semua kolom wajib diisi.';
-        $jenisPesan = 'error';
     } elseif (strlen($nama) > 100) {
         $pesan = 'Nama maksimal 100 karakter.';
-        $jenisPesan = 'error';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $pesan = 'Format email tidak valid.';
-        $jenisPesan = 'error';
     } elseif (strlen($email) > 100) {
         $pesan = 'Email maksimal 100 karakter.';
-        $jenisPesan = 'error';
     } elseif (strlen($password) < 8) {
         $pesan = 'Password minimal 8 karakter.';
-        $jenisPesan = 'error';
     } elseif ($password !== $konfirmasi) {
         $pesan = 'Konfirmasi password tidak cocok.';
-        $jenisPesan = 'error';
     } else {
-        $cek = $conn->prepare(
-            "SELECT id FROM users WHERE email = ?"
-        );
-
+        $cek = $conn->prepare("SELECT id FROM users WHERE email = ?");
         $cek->execute([$email]);
 
         if ($cek->fetch()) {
             $pesan = 'Email sudah terdaftar.';
-            $jenisPesan = 'error';
         } else {
-            $hash = password_hash($password, PASSWORD_DEFAULT);
-
             try {
+                $hash = password_hash($password, PASSWORD_DEFAULT);
                 $stmt = $conn->prepare(
-                    "INSERT INTO users (nama, email, password)
-                     VALUES (?, ?, ?)"
+                    "INSERT INTO users (nama, email, password) VALUES (?, ?, ?)"
                 );
-
                 $stmt->execute([$nama, $email, $hash]);
 
                 $pesan = 'Registrasi berhasil. Silakan login.';
                 $jenisPesan = 'success';
-
                 $nama = '';
                 $email = '';
             } catch (PDOException $e) {
                 $pesan = 'Registrasi gagal. Silakan coba lagi.';
-                $jenisPesan = 'error';
             }
         }
     }
-}
 
+    if ($jenisPesan !== 'success') {
+        $jenisPesan = 'error';
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -106,11 +94,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <div class="auth-form-section">
-
         <div class="auth-form-wrapper">
 
             <span class="auth-label">BUAT AKUN BARU</span>
-
             <h2>Daftar MyFinance</h2>
 
             <p class="auth-description">
@@ -124,63 +110,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
 
             <form method="POST">
-
                 <?= csrfField() ?>
 
                 <div class="form-group">
                     <label for="nama">Nama Lengkap</label>
-                    <input
-                        type="text"
-                        id="nama"
-                        name="nama"
-                        maxlength="100"
+                    <input type="text" id="nama" name="nama" maxlength="100"
                         placeholder="Masukkan nama lengkap"
-                        value="<?= e($nama) ?>"
-                        required
-                    >
+                        value="<?= e($nama) ?>" required>
                 </div>
 
                 <div class="form-group">
                     <label for="email">Email</label>
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        maxlength="100"
+                    <input type="email" id="email" name="email" maxlength="100"
                         placeholder="nama@email.com"
-                        value="<?= e($email) ?>"
-                        required
-                    >
+                        value="<?= e($email) ?>" required>
                 </div>
 
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        minlength="8"
-                        placeholder="Minimal 8 karakter"
-                        required
-                    >
+                    <input type="password" id="password" name="password"
+                        minlength="8" placeholder="Minimal 8 karakter" required>
                 </div>
 
                 <div class="form-group">
                     <label for="konfirmasi">Konfirmasi Password</label>
-                    <input
-                        type="password"
-                        id="konfirmasi"
-                        name="konfirmasi"
-                        minlength="8"
-                        placeholder="Ulangi password"
-                        required
-                    >
+                    <input type="password" id="konfirmasi" name="konfirmasi"
+                        minlength="8" placeholder="Ulangi password" required>
                 </div>
 
-                <button type="submit" class="auth-button">
-                    Buat Akun
-                </button>
-
+                <button type="submit" class="auth-button">Buat Akun</button>
             </form>
 
             <p class="auth-switch">
@@ -189,7 +147,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </p>
 
         </div>
-
     </div>
 
 </div>
