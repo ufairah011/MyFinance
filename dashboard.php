@@ -60,12 +60,14 @@ $saldo = $pemasukan - $pengeluaran;
 
     <div class="card">
         <h3>Menu Keuangan</h3>
+
         <div class="menu">
             <a href="tambah.php">Tambah Transaksi</a>
             <a href="transaksi.php">Riwayat Transaksi</a>
             <a href="laporan.php">Laporan Keuangan</a>
-            <a href="logout.php" class="logout">Logout</a>
+            <a href="anggaran.php">Anggaran</a>
             <a href="tabungan.php">Tabungan</a>
+            <a href="logout.php" class="logout">Logout</a>
         </div>
     </div>
 

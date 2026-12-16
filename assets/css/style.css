@@ -293,3 +293,75 @@ body {
     color: #991b1b;
     border-radius: 6px;
 }
+
+
+/* Halaman Login */
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 35px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    box-sizing: border-box;
+}
+
+.login-card h2 {
+    text-align: center;
+    color: #166534;
+    margin-bottom: 10px;
+}
+
+.login-card p {
+    text-align: center;
+    color: #666;
+}
+
+.login-card label {
+    display: block;
+    margin: 18px 0 8px;
+    font-weight: bold;
+}
+
+.login-card input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.login-card button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    background: #166534;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.login-card button:hover {
+    background: #14532d;
+}
+
+.login-card a {
+    color: #166534;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.login-card .pesan-error {
+    text-align: center;
+}
+

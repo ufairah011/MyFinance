@@ -54,33 +54,41 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login MyFinance</title>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
-    <h2>Login MyFinance</h2>
+    <div class="login-container">
+        <div class="login-card">
 
-    <?php if ($pesan !== ""): ?>
-        <p><?= htmlspecialchars($pesan) ?></p>
-    <?php endif; ?>
+            <h2>MyFinance</h2>
+            <p>Aplikasi Pengelolaan Keuangan Pribadi</p>
 
-    <form method="POST" action="">
+            <?php if ($pesan !== ""): ?>
+                <div class="pesan-error">
+                    <?= htmlspecialchars($pesan) ?>
+                </div>
+            <?php endif; ?>
 
-        <label>Email</label><br>
-        <input type="email" name="email" required>
-        <br><br>
+            <form method="POST" action="">
 
-        <label>Password</label><br>
-        <input type="password" name="password" required>
-        <br><br>
+                <label>Email</label>
+                <input type="email" name="email" placeholder="Masukkan email" required>
 
-        <button type="submit">Login</button>
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Masukkan password" required>
 
-    </form>
+                <button type="submit">Login</button>
 
-    <p>
-        Belum punya akun?
-        <a href="register.php">Daftar di sini</a>
-    </p>
+            </form>
+
+            <p>
+                Belum punya akun?
+                <a href="register.php">Daftar di sini</a>
+            </p>
+
+        </div>
+    </div>
 
 </body>
 </html>
