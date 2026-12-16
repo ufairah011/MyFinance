@@ -8,24 +8,19 @@ if (isset($_SESSION['user_id'])) {
 }
 
 $pesan = '';
+$email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
     verifyCsrf();
 
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
 
     if ($email === '' || $password === '') {
-
         $pesan = 'Email dan password wajib diisi.';
-
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-
         $pesan = 'Format email tidak valid.';
-
     } else {
-
         $stmt = $conn->prepare(
             "SELECT id, nama, email, password
              FROM users
@@ -33,11 +28,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
 
         $stmt->execute([$email]);
-
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($user && password_verify($password, $user['password'])) {
-
             session_regenerate_id(true);
 
             $_SESSION['user_id'] = $user['id'];
@@ -46,11 +39,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             header('Location: dashboard.php');
             exit;
-
-        } else {
-
-            $pesan = 'Email atau password salah.';
         }
+
+        $pesan = 'Email atau password salah.';
     }
 }
 
@@ -61,55 +52,89 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login MyFinance</title>
+    <title>Login - MyFinance</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
+<body class="auth-page">
 
-<div class="login-container">
+<div class="auth-container">
 
-    <div class="login-card">
+    <div class="auth-illustration">
+        <div class="auth-brand">
+            <span class="brand-icon">M</span>
+            <span>MyFinance</span>
+        </div>
 
-        <h2>MyFinance</h2>
+        <div class="auth-illustration-content">
+            <div class="wallet-icon">◈</div>
+            <h1>Kelola Keuanganmu dengan Lebih Mudah</h1>
+            <p>
+                Catat pemasukan, pantau pengeluaran, dan
+                wujudkan tujuan keuanganmu bersama MyFinance.
+            </p>
+        </div>
 
-        <p>Aplikasi Pengelolaan Keuangan Pribadi</p>
+        <div class="auth-decoration decoration-one"></div>
+        <div class="auth-decoration decoration-two"></div>
+    </div>
 
-        <?php if ($pesan !== ''): ?>
-            <div class="pesan-error">
-                <?= e($pesan) ?>
-            </div>
-        <?php endif; ?>
+    <div class="auth-form-section">
 
-        <form method="POST">
+        <div class="auth-form-wrapper">
 
-            <?= csrfField() ?>
+            <span class="auth-label">SELAMAT DATANG KEMBALI</span>
 
-            <label>Email</label>
+            <h2>Login ke Akunmu</h2>
 
-            <input
-                type="email"
-                name="email"
-                placeholder="Masukkan email"
-                required
-            >
+            <p class="auth-description">
+                Masukkan email dan password untuk melanjutkan.
+            </p>
 
-            <label>Password</label>
+            <?php if ($pesan !== ''): ?>
+                <div class="pesan-error">
+                    <?= e($pesan) ?>
+                </div>
+            <?php endif; ?>
 
-            <input
-                type="password"
-                name="password"
-                placeholder="Masukkan password"
-                required
-            >
+            <form method="POST">
 
-            <button type="submit">Login</button>
+                <?= csrfField() ?>
 
-        </form>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="nama@email.com"
+                        value="<?= e($email) ?>"
+                        required
+                    >
+                </div>
 
-        <p>
-            Belum punya akun?
-            <a href="register.php">Daftar di sini</a>
-        </p>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Masukkan password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Login
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Belum punya akun?
+                <a href="register.php">Daftar sekarang</a>
+            </p>
+
+        </div>
 
     </div>
 

@@ -1,8 +1,10 @@
-</main>
+        </main>
 
-<footer class="footer">
-    <p>&copy; <?= date('Y') ?> MyFinance. Aplikasi Pengelolaan Keuangan Pribadi.</p>
-</footer>
+        <footer class="footer">
+            &copy; <?= date('Y') ?> MyFinance. Aplikasi Pengelolaan Keuangan Pribadi.
+        </footer>
+    </div>
+</div>
 
 </body>
 </html>

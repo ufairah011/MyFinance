@@ -13,7 +13,6 @@ $nama = '';
 $email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
     verifyCsrf();
 
     $nama = trim($_POST['nama'] ?? '');
@@ -22,37 +21,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $konfirmasi = $_POST['konfirmasi'] ?? '';
 
     if ($nama === '' || $email === '' || $password === '' || $konfirmasi === '') {
-
         $pesan = 'Semua kolom wajib diisi.';
         $jenisPesan = 'error';
-
     } elseif (strlen($nama) > 100) {
-
         $pesan = 'Nama maksimal 100 karakter.';
         $jenisPesan = 'error';
-
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-
         $pesan = 'Format email tidak valid.';
         $jenisPesan = 'error';
-
-    } elseif (strlen($email) > 150) {
-
-        $pesan = 'Email terlalu panjang.';
+    } elseif (strlen($email) > 100) {
+        $pesan = 'Email maksimal 100 karakter.';
         $jenisPesan = 'error';
-
     } elseif (strlen($password) < 8) {
-
         $pesan = 'Password minimal 8 karakter.';
         $jenisPesan = 'error';
-
     } elseif ($password !== $konfirmasi) {
-
         $pesan = 'Konfirmasi password tidak cocok.';
         $jenisPesan = 'error';
-
     } else {
-
         $cek = $conn->prepare(
             "SELECT id FROM users WHERE email = ?"
         );
@@ -60,41 +46,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $cek->execute([$email]);
 
         if ($cek->fetch()) {
-
             $pesan = 'Email sudah terdaftar.';
             $jenisPesan = 'error';
-
         } else {
-
             $hash = password_hash($password, PASSWORD_DEFAULT);
 
-            $query = "INSERT INTO users (nama, email, password)
-                      VALUES (?, ?, ?)";
-
-            $stmt = $conn->prepare($query);
-
             try {
+                $stmt = $conn->prepare(
+                    "INSERT INTO users (nama, email, password)
+                     VALUES (?, ?, ?)"
+                );
 
-                $stmt->execute([
-                    $nama,
-                    $email,
-                    $hash
-                ]);
+                $stmt->execute([$nama, $email, $hash]);
 
                 $pesan = 'Registrasi berhasil. Silakan login.';
                 $jenisPesan = 'success';
 
                 $nama = '';
                 $email = '';
-
             } catch (PDOException $e) {
-
-                if ($e->getCode() === '23000') {
-                    $pesan = 'Email sudah terdaftar.';
-                } else {
-                    $pesan = 'Registrasi gagal. Silakan coba lagi.';
-                }
-
+                $pesan = 'Registrasi gagal. Silakan coba lagi.';
                 $jenisPesan = 'error';
             }
         }
@@ -108,81 +79,116 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registrasi MyFinance</title>
+    <title>Registrasi - MyFinance</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
+<body class="auth-page">
 
-<div class="login-container">
+<div class="auth-container">
 
-    <div class="login-card">
+    <div class="auth-illustration">
+        <div class="auth-brand">
+            <span class="brand-icon">M</span>
+            <span>MyFinance</span>
+        </div>
 
-        <h2>Daftar MyFinance</h2>
+        <div class="auth-illustration-content">
+            <div class="wallet-icon">◈</div>
+            <h1>Mulai Atur Keuanganmu Hari Ini</h1>
+            <p>
+                Bangun kebiasaan finansial yang lebih baik
+                dengan mencatat dan merencanakan keuanganmu.
+            </p>
+        </div>
 
-        <p>Buat akun untuk mulai mengelola keuangan.</p>
+        <div class="auth-decoration decoration-one"></div>
+        <div class="auth-decoration decoration-two"></div>
+    </div>
 
-        <?php if ($pesan !== ''): ?>
+    <div class="auth-form-section">
 
-            <div class="pesan-register <?= e($jenisPesan) ?>">
-                <?= e($pesan) ?>
-            </div>
+        <div class="auth-form-wrapper">
 
-        <?php endif; ?>
+            <span class="auth-label">BUAT AKUN BARU</span>
 
-        <form method="POST">
+            <h2>Daftar MyFinance</h2>
 
-            <?= csrfField() ?>
+            <p class="auth-description">
+                Isi data berikut untuk mulai menggunakan MyFinance.
+            </p>
 
-            <label>Nama Lengkap</label>
+            <?php if ($pesan !== ''): ?>
+                <div class="pesan-register <?= e($jenisPesan) ?>">
+                    <?= e($pesan) ?>
+                </div>
+            <?php endif; ?>
 
-            <input
-                type="text"
-                name="nama"
-                maxlength="100"
-                placeholder="Masukkan nama"
-                value="<?= e($nama) ?>"
-                required
-            >
+            <form method="POST">
 
-            <label>Email</label>
+                <?= csrfField() ?>
 
-            <input
-                type="email"
-                name="email"
-                maxlength="150"
-                placeholder="Masukkan email"
-                value="<?= e($email) ?>"
-                required
-            >
+                <div class="form-group">
+                    <label for="nama">Nama Lengkap</label>
+                    <input
+                        type="text"
+                        id="nama"
+                        name="nama"
+                        maxlength="100"
+                        placeholder="Masukkan nama lengkap"
+                        value="<?= e($nama) ?>"
+                        required
+                    >
+                </div>
 
-            <label>Password</label>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        maxlength="100"
+                        placeholder="nama@email.com"
+                        value="<?= e($email) ?>"
+                        required
+                    >
+                </div>
 
-            <input
-                type="password"
-                name="password"
-                minlength="8"
-                placeholder="Minimal 8 karakter"
-                required
-            >
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        minlength="8"
+                        placeholder="Minimal 8 karakter"
+                        required
+                    >
+                </div>
 
-            <label>Konfirmasi Password</label>
+                <div class="form-group">
+                    <label for="konfirmasi">Konfirmasi Password</label>
+                    <input
+                        type="password"
+                        id="konfirmasi"
+                        name="konfirmasi"
+                        minlength="8"
+                        placeholder="Ulangi password"
+                        required
+                    >
+                </div>
 
-            <input
-                type="password"
-                name="konfirmasi"
-                minlength="8"
-                placeholder="Ulangi password"
-                required
-            >
+                <button type="submit" class="auth-button">
+                    Buat Akun
+                </button>
 
-            <button type="submit">Daftar</button>
+            </form>
 
-        </form>
+            <p class="auth-switch">
+                Sudah punya akun?
+                <a href="login.php">Login di sini</a>
+            </p>
 
-        <p>
-            Sudah punya akun?
-            <a href="login.php">Login di sini</a>
-        </p>
+        </div>
 
     </div>
 
